@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Amber Lane — Studio OS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --bg: #14120F;
+  --surface: #1D1A16;
+  --surface-raised: #26221C;
+  --line: #34302A;
+  --text: #F2ECE4;
+  --text-dim: #A79E90;
+  --text-faint: #6E6659;
+  --gold: #C9A24A;
+  --gold-dim: #8A763A;
+  --sage: #8A9B7E;
+  --rust: #B5573F;
+  --radius: 10px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.serif{ font-family:'Fraunces', serif; }
+.mono{ font-family:'IBM Plex Mono', monospace; }
+
+/* ---------- Top chrome ---------- */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 18px 32px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.brand{ display:flex; align-items:center; gap:10px; }
+.brand-mark{
+  width:26px; height:26px; border:1.5px solid var(--gold);
+  border-radius:3px; position:relative;
+}
+.brand-mark::before, .brand-mark::after{
+  content:''; position:absolute; width:6px; height:6px; border: 1.5px solid var(--gold);
+}
+.brand-mark::before{ top:-1.5px; left:-1.5px; border-right:none; border-bottom:none; }
+.brand-mark::after{ bottom:-1.5px; right:-1.5px; border-left:none; border-top:none; }
+.brand-name{ font-family:'Fraunces', serif; font-size:18px; letter-spacing:0.02em; }
+.brand-name span{ color:var(--gold); }
+
+.tabs{ display:flex; gap:4px; background:var(--surface); padding:4px; border-radius:10px; }
+.tab{
+  padding:8px 16px; font-size:13px; color:var(--text-dim); border-radius:7px;
+  cursor:pointer; transition: all .15s ease; border:none; background:transparent; font-family:'Inter';
+}
+.tab.active{ background:var(--surface-raised); color:var(--text); }
+.tab:hover:not(.active){ color:var(--text); }
+
+.owner{ display:flex; align-items:center; gap:10px; }
+.avatar{ width:30px; height:30px; border-radius:50%; background:var(--gold-dim); display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--bg); font-weight:600; }
+
+/* ---------- Layout ---------- */
+.view{ display:none; padding: 28px 32px 60px; max-width:1280px; margin:0 auto; }
+.view.active{ display:block; animation: fade .25s ease; }
+@keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+.view-header{ display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
+.eyebrow{ font-size:11px; text-transform:uppercase; letter-spacing:0.12em; color:var(--gold); margin-bottom:6px; }
+.view-title{ font-family:'Fraunces', serif; font-size:28px; font-weight:500; }
+.btn{
+  padding:10px 18px; border-radius:8px; border:1px solid var(--line); background:var(--surface);
+  color:var(--text); font-size:13px; cursor:pointer; font-family:'Inter'; font-weight:500;
+  transition: border-color .15s ease;
+}
+.btn:hover{ border-color: var(--gold-dim); }
+.btn-primary{ background:var(--gold); color:#1A1608; border:none; font-weight:600; }
+.btn-primary:hover{ background:#D8B15C; }
+
+/* ---------- Pipeline (Kanban) ---------- */
+.pipeline{ display:flex; gap:16px; overflow-x:auto; padding-bottom:8px; }
+.col{ flex:0 0 250px; }
+.col-head{ display:flex; align-items:center; justify-content:space-between; padding: 0 4px 12px; }
+.col-title{ font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-dim); }
+.col-count{ font-size:11px; color:var(--text-faint); background:var(--surface); padding:2px 7px; border-radius:20px; }
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:14px; margin-bottom:10px; cursor:pointer; transition: border-color .15s ease, transform .15s ease;
+}
+.card:hover{ border-color: var(--gold-dim); transform: translateY(-1px); }
+.card.focus{ border-color: var(--gold); position:relative; }
+.card-couple{ font-family:'Fraunces', serif; font-size:16px; margin-bottom:4px; }
+.card-date{ font-size:12px; color:var(--text-dim); margin-bottom:10px; }
+.card-foot{ display:flex; align-items:center; justify-content:space-between; }
+.chip{ font-size:10px; padding:3px 8px; border-radius:20px; font-weight:600; letter-spacing:0.02em; }
+.chip-amber{ background:rgba(201,162,74,0.15); color:var(--gold); }
+.chip-sage{ background:rgba(138,155,126,0.15); color:var(--sage); }
+.chip-rust{ background:rgba(181,87,63,0.15); color:var(--rust); }
+.card-next{ font-size:11px; color:var(--text-faint); }
+
+/* ---------- Client detail ---------- */
+.detail-grid{ display:grid; grid-template-columns: 260px 1fr; gap:28px; }
+.timeline{ position:relative; padding-left:20px; }
+.timeline::before{ content:''; position:absolute; left:5px; top:4px; bottom:4px; width:1px; background:var(--line); }
+.t-step{ position:relative; padding-bottom:22px; }
+.t-step::before{ content:''; position:absolute; left:-20px; top:2px; width:9px; height:9px; border-radius:50%; background:var(--surface); border:2px solid var(--text-faint); }
+.t-step.done::before{ background:var(--gold); border-color:var(--gold); }
+.t-step.current::before{ background:var(--bg); border-color:var(--gold); box-shadow: 0 0 0 3px rgba(201,162,74,0.2); }
+.t-label{ font-size:13px; font-weight:500; }
+.t-sub{ font-size:11px; color:var(--text-faint); margin-top:2px; }
+
+.panel{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; margin-bottom:16px; }
+.panel-title{ font-size:12px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-dim); margin-bottom:14px; }
+.row{ display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--line); font-size:13px; }
+.row:last-child{ border-bottom:none; }
+.row-label{ color:var(--text-dim); }
+.ledger-paid{ color:var(--sage); }
+.ledger-due{ color:var(--rust); }
+.notes-box{ font-size:13px; line-height:1.6; color:var(--text-dim); }
+.client-head{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; flex-wrap:wrap; gap:14px;}
+.client-name{ font-family:'Fraunces', serif; font-size:26px; }
+.client-meta{ font-size:13px; color:var(--text-dim); margin-top:4px; }
+.link-share{ display:flex; align-items:center; gap:8px; background:var(--surface-raised); border:1px solid var(--line); border-radius:8px; padding:9px 12px; font-size:12px; color:var(--text-dim); }
+
+/* ---------- Calendar ---------- */
+.cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:16px; }
+.cal-dow{ font-size:11px; color:var(--text-faint); text-align:center; padding-bottom:6px; text-transform:uppercase; letter-spacing:0.06em; }
+.cal-cell{ background:var(--surface); border:1px solid var(--line); border-radius:8px; min-height:82px; padding:8px; font-size:11px; color:var(--text-faint); position:relative; }
+.cal-cell.blank{ background:transparent; border-color:transparent; }
+.cal-num{ font-size:11px; color:var(--text-faint); }
+.cal-shoot{ margin-top:6px; background:rgba(201,162,74,0.14); border-left:2px solid var(--gold); border-radius:4px; padding:4px 6px; font-size:10.5px; color:var(--text); }
+.cal-shoot .who{ display:block; color:var(--text-faint); font-size:9.5px; margin-top:1px; }
+
+/* ---------- New inquiry form ---------- */
+.form-wrap{ max-width:560px; }
+.field{ margin-bottom:18px; }
+.field label{ display:block; font-size:12px; color:var(--text-dim); margin-bottom:7px; }
+.field input, .field select, .field textarea{
+  width:100%; background:var(--surface); border:1px solid var(--line); border-radius:8px;
+  padding:11px 13px; color:var(--text); font-size:13px; font-family:'Inter';
+}
+.field input:focus, .field select:focus, .field textarea:focus{ outline:none; border-color:var(--gold); }
+.field-row{ display:flex; gap:14px; }
+.field-row .field{ flex:1; }
+textarea{ resize:vertical; min-height:70px; }
+
+/* ---------- Client portal (external view) ---------- */
+.portal-shell{ background: #0F0E0C; min-height: 520px; border-radius:16px; padding:0; overflow:hidden; border:1px solid var(--line); }
+.portal-hero{ padding: 40px 40px 30px; text-align:center; border-bottom:1px solid var(--line); }
+.portal-brand{ font-family:'Fraunces', serif; font-size:15px; color:var(--gold); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:18px; }
+.portal-names{ font-family:'Fraunces', serif; font-size:34px; margin-bottom:8px; }
+.portal-date{ font-size:13px; color:var(--text-dim); }
+.portal-body{ padding: 30px 40px 40px; max-width:520px; margin:0 auto; }
+.progress-track{ height:4px; background:var(--surface-raised); border-radius:4px; position:relative; margin: 14px 0 8px; }
+.progress-fill{ position:absolute; left:0; top:0; height:100%; width:64%; background:var(--gold); border-radius:4px; }
+.progress-label{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-faint); }
+.portal-panel{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px; margin-top:20px; }
+.portal-panel-title{ font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px; }
+.portal-cta{ width:100%; margin-top:10px; padding:13px; }
+
+.hint{ font-size:12px; color:var(--text-faint); margin-top:6px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <div class="brand-name">Amber Lane <span>Studio</span></div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-view="pipeline">Pipeline</button>
+    <button class="tab" data-view="detail">Client</button>
+    <button class="tab" data-view="calendar">Calendar</button>
+    <button class="tab" data-view="inquiry">New Inquiry</button>
+    <button class="tab" data-view="portal">Client Portal (external)</button>
+  </div>
+  <div class="owner">
+    <div class="avatar">RM</div>
+  </div>
+</div>
+
+<!-- ============ 1. PIPELINE ============ -->
+<div class="view active" id="pipeline">
+  <div class="view-header">
+    <div>
+      <div class="eyebrow">Studio overview</div>
+      <div class="view-title">Every wedding, one board</div>
+    </div>
+    <button class="btn btn-primary" onclick="go('inquiry')">+ New inquiry</button>
+  </div>
+
+  <div class="pipeline">
+    <div class="col">
+      <div class="col-head"><span class="col-title">Inquiry</span><span class="col-count">3</span></div>
+      <div class="card"><div class="card-couple">Meera & Arjun</div><div class="card-date">Wants Dec 2026</div><div class="card-foot"><span class="chip chip-amber">New</span><span class="card-next">Reply within 24h</span></div></div>
+      <div class="card"><div class="card-couple">Priya & Sameer</div><div class="card-date">Wants Feb 2027</div><div class="card-foot"><span class="chip chip-amber">New</span><span class="card-next">Send pricing</span></div></div>
+      <div class="card"><div class="card-couple">Ishita & Rohan</div><div class="card-date">Wants Nov 2026</div><div class="card-foot"><span class="chip chip-rust">Waiting 3d</span><span class="card-next">Follow up</span></div></div>
+    </div>
+    <div class="col">
+      <div class="col-head"><span class="col-title">Booked</span><span class="col-count">2</span></div>
+      <div class="card" onclick="go('detail')"><div class="card-couple">Kavya & Aditya</div><div class="card-date">18 Oct 2026 · Udaipur</div><div class="card-foot"><span class="chip chip-sage">Deposit paid</span><span class="card-next">Contract signed</span></div></div>
+      <div class="card"><div class="card-couple">Naina & Dev</div><div class="card-date">2 Jan 2027 · Jaipur</div><div class="card-foot"><span class="chip chip-amber">Contract sent</span><span class="card-next">Awaiting signature</span></div></div>
+    </div>
+    <div class="col">
+      <div class="col-head"><span class="col-title">Shoot scheduled</span><span class="col-count">1</span></div>
+      <div class="card focus" onclick="go('detail')"><div class="card-couple">Kavya & Aditya</div><div class="card-date">Shoot in 12 days</div><div class="card-foot"><span class="chip chip-sage">Team assigned</span><span class="card-next">Rahul + Simran</span></div></div>
+    </div>
+    <div class="col">
+      <div class="col-head"><span class="col-title">Editing</span><span class="col-count">2</span></div>
+      <div class="card"><div class="card-couple">Ananya & Vikram</div><div class="card-date">Shot 14 Jul</div><div class="card-foot"><span class="chip chip-amber">Editing — day 6</span><span class="card-next">Due in 8 days</span></div></div>
+      <div class="card"><div class="card-couple">Tara & Nikhil</div><div class="card-date">Shot 2 Jul</div><div class="card-foot"><span class="chip chip-rust">Overdue 2d</span><span class="card-next">Notify client</span></div></div>
+    </div>
+    <div class="col">
+      <div class="col-head"><span class="col-title">Delivered</span><span class="col-count">1</span></div>
+      <div class="card"><div class="card-couple">Simone & Karan</div><div class="card-date">Delivered 20 Jun</div><div class="card-foot"><span class="chip chip-rust">Balance due</span><span class="card-next">₹28,000 pending</span></div></div>
+    </div>
+    <div class="col">
+      <div class="col-head"><span class="col-title">Paid & closed</span><span class="col-count">1</span></div>
+      <div class="card"><div class="card-couple">Ritu & Manav</div><div class="card-date">Closed 4 Jun</div><div class="card-foot"><span class="chip chip-sage">Paid in full</span><span class="card-next">Ask for referral</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 2. CLIENT DETAIL ============ -->
+<div class="view" id="detail">
+  <div class="client-head">
+    <div>
+      <div class="eyebrow">Shoot scheduled</div>
+      <div class="client-name">Kavya & Aditya</div>
+      <div class="client-meta">18 October 2026 · The Fern Court, Udaipur · Signature Package</div>
+    </div>
+    <div class="link-share">🔗 Client portal link active <button class="btn" style="padding:4px 10px; font-size:11px;" onclick="go('portal')">Preview</button></div>
+  </div>
+
+  <div class="detail-grid">
+    <div class="panel" style="height:fit-content;">
+      <div class="panel-title">Journey</div>
+      <div class="timeline">
+        <div class="t-step done"><div class="t-label">Inquiry received</div><div class="t-sub">2 May 2026</div></div>
+        <div class="t-step done"><div class="t-label">Contract signed</div><div class="t-sub">9 May 2026</div></div>
+        <div class="t-step done"><div class="t-label">Deposit paid</div><div class="t-sub">₹15,000 · 9 May 2026</div></div>
+        <div class="t-step current"><div class="t-label">Shoot day</div><div class="t-sub">18 Oct 2026 — in 12 days</div></div>
+        <div class="t-step"><div class="t-label">Gallery delivered</div><div class="t-sub">Target: 15 Nov 2026</div></div>
+        <div class="t-step"><div class="t-label">Balance settled</div><div class="t-sub">Not yet due</div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-title">Payments</div>
+        <div class="row"><span class="row-label">Deposit — 30%</span><span class="ledger-paid">₹15,000 paid, 9 May</span></div>
+        <div class="row"><span class="row-label">Balance — due on delivery</span><span class="ledger-due">₹35,000 due 15 Nov</span></div>
+        <div class="row"><span class="row-label">Total package</span><span>₹50,000</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Team assigned</div>
+        <div class="row"><span class="row-label">Lead photographer</span><span>Rahul Mehta</span></div>
+        <div class="row"><span class="row-label">Second shooter</span><span>Simran Kaur</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Notes (internal only — client never sees this)</div>
+        <div class="notes-box">Bride wants candid shots of grandparents early in the day — they tire by evening. Groom's family requests drone shots during baraat. Couple prefers minimal posed shots, mostly candid.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 3. CALENDAR ============ -->
+<div class="view" id="calendar">
+  <div class="view-header">
+    <div>
+      <div class="eyebrow">October 2026</div>
+      <div class="view-title">Who's shooting, and when</div>
+    </div>
+    <button class="btn">List view</button>
+  </div>
+  <div class="cal-grid">
+    <div class="cal-dow">Sun</div><div class="cal-dow">Mon</div><div class="cal-dow">Tue</div><div class="cal-dow">Wed</div><div class="cal-dow">Thu</div><div class="cal-dow">Fri</div><div class="cal-dow">Sat</div>
+
+    <div class="cal-cell blank"></div><div class="cal-cell blank"></div><div class="cal-cell blank"></div>
+    <div class="cal-cell"><span class="cal-num">1</span></div>
+    <div class="cal-cell"><span class="cal-num">2</span></div>
+    <div class="cal-cell"><span class="cal-num">3</span></div>
+    <div class="cal-cell"><span class="cal-num">4</span></div>
+
+    <div class="cal-cell"><span class="cal-num">5</span></div>
+    <div class="cal-cell"><span class="cal-num">6</span></div>
+    <div class="cal-cell"><span class="cal-num">7</span></div>
+    <div class="cal-cell"><span class="cal-num">8</span></div>
+    <div class="cal-cell"><span class="cal-num">9</span></div>
+    <div class="cal-cell"><span class="cal-num">10</span></div>
+    <div class="cal-cell"><span class="cal-num">11</span><div class="cal-shoot">Naina & Dev (pre-wedding)<span class="who">Rahul</span></div></div>
+
+    <div class="cal-cell"><span class="cal-num">12</span></div>
+    <div class="cal-cell"><span class="cal-num">13</span></div>
+    <div class="cal-cell"><span class="cal-num">14</span></div>
+    <div class="cal-cell"><span class="cal-num">15</span></div>
+    <div class="cal-cell"><span class="cal-num">16</span></div>
+    <div class="cal-cell"><span class="cal-num">17</span></div>
+    <div class="cal-cell" style="border-color:var(--gold);"><span class="cal-num">18</span><div class="cal-shoot">Kavya & Aditya<span class="who">Rahul + Simran</span></div></div>
+
+    <div class="cal-cell"><span class="cal-num">19</span></div>
+    <div class="cal-cell"><span class="cal-num">20</span></div>
+    <div class="cal-cell"><span class="cal-num">21</span></div>
+    <div class="cal-cell"><span class="cal-num">22</span></div>
+    <div class="cal-cell"><span class="cal-num">23</span></div>
+    <div class="cal-cell"><span class="cal-num">24</span><div class="cal-shoot">Meera & Arjun (tentative)<span class="who">Unassigned</span></div></div>
+    <div class="cal-cell"><span class="cal-num">25</span></div>
+
+    <div class="cal-cell"><span class="cal-num">26</span></div>
+    <div class="cal-cell"><span class="cal-num">27</span></div>
+    <div class="cal-cell"><span class="cal-num">28</span></div>
+    <div class="cal-cell"><span class="cal-num">29</span></div>
+    <div class="cal-cell"><span class="cal-num">30</span></div>
+    <div class="cal-cell"><span class="cal-num">31</span></div>
+    <div class="cal-cell blank"></div>
+  </div>
+  <div class="hint">Unassigned shoots (like Meera & Arjun, 24 Oct) are flagged so a booking is never confirmed without a photographer locked in.</div>
+</div>
+
+<!-- ============ 4. NEW INQUIRY ============ -->
+<div class="view" id="inquiry">
+  <div class="view-header">
+    <div>
+      <div class="eyebrow">Add a lead</div>
+      <div class="view-title">Log a new inquiry</div>
+    </div>
+  </div>
+  <div class="form-wrap">
+    <div class="field-row">
+      <div class="field"><label>Couple's names</label><input placeholder="e.g. Meera & Arjun"></div>
+      <div class="field"><label>Wedding date (or range)</label><input placeholder="e.g. Dec 2026"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Phone</label><input placeholder="+91"></div>
+      <div class="field"><label>Email</label><input placeholder="name@email.com"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Venue / city</label><input placeholder="Where's the wedding?"></div>
+      <div class="field"><label>Heard about us via</label>
+        <select><option>Instagram</option><option>Referral</option><option>Wedding planner</option><option>Google search</option></select>
+      </div>
+    </div>
+    <div class="field"><label>What matters to them</label><textarea placeholder="Anything they mentioned — budget range, style preference, must-have shots..."></textarea></div>
+    <button class="btn btn-primary" onclick="go('pipeline')">Add to Inquiry column</button>
+    <div class="hint">This is the only way clients enter the board — inquiries never come in fully automated, since the first reply is still a personal one.</div>
+  </div>
+</div>
+
+<!-- ============ 5. CLIENT PORTAL (external) ============ -->
+<div class="view" id="portal">
+  <div class="view-header">
+    <div>
+      <div class="eyebrow">What the client sees — no login, just their private link</div>
+      <div class="view-title">Client-facing portal</div>
+    </div>
+  </div>
+  <div class="portal-shell">
+    <div class="portal-hero">
+      <div class="portal-brand">Amber Lane Studio</div>
+      <div class="portal-names">Kavya & Aditya</div>
+      <div class="portal-date">18 October 2026 · The Fern Court, Udaipur</div>
+    </div>
+    <div class="portal-body">
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <div class="progress-label"><span>Booked</span><span>Shoot day is next — 12 days to go</span></div>
+
+      <div class="portal-panel">
+        <div class="portal-panel-title">Balance</div>
+        <div class="row"><span class="row-label">Due on gallery delivery</span><span class="ledger-due">₹35,000</span></div>
+        <button class="btn btn-primary portal-cta">Pay balance</button>
+      </div>
+
+      <div class="portal-panel">
+        <div class="portal-panel-title">Your gallery</div>
+        <div class="notes-box">Ready after your shoot on 18 Oct — you'll get a notification here and by WhatsApp the moment it's live.</div>
+      </div>
+
+      <div class="portal-panel">
+        <div class="portal-panel-title">Questions?</div>
+        <button class="btn portal-cta">Message the studio</button>
+      </div>
+    </div>
+  </div>
+  <div class="hint">Deliberately no account creation, no dashboard, no other clients visible — just their day, their balance, their gallery.</div>
+</div>
+
+<script>
+document.getElementById('tabs').addEventListener('click', e=>{
+  const btn = e.target.closest('.tab');
+  if(!btn) return;
+  go(btn.dataset.view);
+});
+function go(view){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view===view));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id===view));
+}
+</script>
+</body>
+</html>
